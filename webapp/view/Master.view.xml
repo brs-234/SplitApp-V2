@@ -21,13 +21,14 @@
                                 }"
                             growing="true"
                             growingThreshold="10"
-                            mode="SingleSelect" >
+                            mode="SingleSelect" 
+                            selectionChange="onNavigation">
                 <StandardListItem id="sListItem"
                                     title="{ProductName} - {ProductID}"
                                     description="{QuantityPerUnit}"
                                     info="{UnitPrice}"
                                     type="Active"
-                                    press="onNavigation">
+                                    >
                 </StandardListItem>
             </List>
         </Page> 

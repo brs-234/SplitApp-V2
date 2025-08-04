@@ -6,16 +6,46 @@ sap.ui.define([
     return Controller.extend("com.brs.splitapp.controller.Master", {
         onInit() {
             this.bInital = true;
-        },
+            this.sInitialPath = "";
 
+            let oRouter = sap.ui.core.UIComponent.getRouterFor(this);
+            let oRoute  = oRouter.getRoute('RouteMaster');
+            oRoute.attachPatternMatched(this.onPatternMatched, this);
+
+        },
+        onPatternMatched: function(oEvent){
+            let oArguments = oEvent.getParameters().arguments;
+            if(oArguments['?query'] && oArguments['?query'].param){
+                this.sInitialPath = decodeURIComponent(oArguments['?query'].param);
+            }
+        },
         // Setting First Product as default on inital load
         onDataReceived: function(oEvent){
             // let oFristItem = oEvent.getParameters().data.results[0]; // If selection mode = None
-            if (oFristItem && this.bInital){
+            let oList = this.getView().byId('list');
+            let aItems = oList.getItems();
+            let oFirstItem = null;
+            let sPath = '';
+            if (aItems.length > 0 && this.bInital){
                 let spiltApp = this.getView().getParent().getParent();
                 let detailPage = spiltApp.getDetailPages()[0];
-                let oModel = this.getView().getModel();
-                let sPath = oModel.createKey('/Products', {ProductID:oFristItem.ProductID})
+                
+                if(this.sInitialPath){
+                    let aFliteredItems = aItems.filter((oItem) => oItem.getBindingContext().getPath() == this.sInitialPath)
+                    if(aFliteredItems.length > 0){
+                        oFirstItem = aFliteredItems[0];
+                        sPath = this.sInitialPath;
+                    }else{
+                        oFirstItem = aItems[0];
+                        sPath = oFirstItem.getBindingContext().getPath();
+                    }
+                }else{
+                    oFirstItem = aItems[0];
+                    sPath = oFirstItem.getBindingContext().getPath();
+                }
+                
+                
+                oList.setSelectedItem(oFirstItem);
                 detailPage.bindElement(sPath);
                 this.bInital = false;
             }   
@@ -25,13 +55,17 @@ sap.ui.define([
             oListBinding.refresh();
         },
         onNavigation: function(oEvent){
-            let oRouter = this.getOwnerComponent().getRouter();
-            let oBindingContext = oEvent.getSource().getBindingContext();
+            let oRouter = sap.ui.core.UIComponent.getRouterFor(this);
+            let oBindingContext = oEvent.getParameters().listItem.getBindingContext();
             // let oBject = oBindingContext.getObject();
             let sPath = oBindingContext.getPath();
             let spiltApp = this.getView().getParent().getParent();
             let detailPage = spiltApp.getDetailPages()[0];
             detailPage.bindElement({path:sPath});
+
+            oRouter.navTo('RouteMaster',{
+                query: {param: encodeURIComponent(sPath)}
+            })
         }
     });
 });

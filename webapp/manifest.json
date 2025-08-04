@@ -82,7 +82,7 @@
       "config": {
         "routerClass": "sap.m.routing.Router",
         "controlAggregation": "pages",
-        "controlId": "app",
+        "controlId": "splitApp",
         "transition": "slide",
         "type": "View",
         "viewType": "XML",
@@ -95,9 +95,9 @@
           "name": "RouteMaster",
           "pattern": ":?query:",
           "target": [
-            "TargetMaster",
-            "Detail"
-          ]
+            "TargetMaster"
+            
+            ]
         },{
           "name": "Detail",
           "pattern": "Detail/{param}",

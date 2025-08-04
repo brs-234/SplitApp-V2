@@ -43,3 +43,28 @@ An SAP Fiori application.
 #### Control Aggregation
 
 or the targets, under controlAggregation, we insert either beginColumnPages (first column), midColumnPages (second column), or endColumnPages (third column). This way, the router knows in which aggregation the view that is opened via the routing must be inserted. For our initial view, which was created by the wizard, we’ve specified that it should be embedded in the first column 
+
+
+### SplitAPP with selection mode SingleSelect
+
+Main Defferences
+
+### Getting bindign context
+let oBindingContext = (oEvent as any).getParameters().listItem.getBindingContext(),
+
+### Getting List Items
+
+private onDataReceived(oEvent: Event) 
+{ 
+    let oList = this.getView()?.byId("carrierList") as List, 
+    aItems = oList.getItems(); 
+    if (aItems.length > 0 && this.bInitial) { 
+        let oDetailPage = this.getView()?.byId("detail") as Page, 
+        oModel = this.getView()?.getModel() as ODataModel, 
+        oFirstItem = aItems[0], 
+        sPath = oFirstItem.getBindingContext()?.getPath() as string; 
+        oDetailPage.bindElement(sPath); 
+        oList.setSelectedItem(oFirstItem); 
+        this.bInitial = false; 
+    }
+}
